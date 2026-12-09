@@ -39,7 +39,7 @@ const axesHelper = new THREE.AxesHelper(5);
 const gui = new GUI();
 
 const parameters = {
-  body: "#ffeded", 
+  body: "#ac6868", 
   glass:"#ffffff"
 };
 
@@ -61,7 +61,7 @@ axesHelper.position.z=3;
 const ambientLight = new THREE.AmbientLight(0xffffff, 2); 
 
 scene.add(ambientLight);  
-const directionalLight = new THREE.DirectionalLight(0xffffff,5);
+const directionalLight = new THREE.DirectionalLight(0xffffff,10);
 scene.add(directionalLight);
 
 
@@ -158,9 +158,9 @@ loader.load("cartoon_car-compressed.glb",(gltf)=>{
       gui.add(frontRightPivot.rotation, "y").min(-Math.PI).max(Math.PI).step(0.01);
       gui.add(frontRightPivot.rotation, "z").min(-Math.PI).max(Math.PI).step(0.01); 
       */ 
-     
-     const frontPart = car.getObjectByName('body_car_body_0');
 
+     const frontPart = car.getObjectByName('body_car_body_0');
+     frontPart.material.color.set(parameters.body);
     gui.addColor(parameters, "body").onChange(() => {
         frontPart.material.color.set(parameters.body);
     });
@@ -178,8 +178,7 @@ loader.load("cartoon_car-compressed.glb",(gltf)=>{
 })
 
 /* enviroment loader */  
-
-/* 
+/*
 
 const rgbeLoader = new RGBELoader(loadingManager);
 
@@ -193,8 +192,7 @@ rgbeLoader.load('/modern_evening_street_4k.hdr', (texture) => {
      scene.background = texture;
 
 });
-
-*/
+*/ 
 
 const cubeLoader = new THREE.CubeTextureLoader(loadingManager).setPath("/enviroment/");
 const cubeTexture = cubeLoader.load(["4096-px.jpg", "4096-nx.jpg","4096-py.jpg","4096-ny.jpg","4096-pz.jpg","4096-nz.jpg"]);

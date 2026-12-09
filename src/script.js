@@ -152,11 +152,13 @@ loader.load("cartoon_car-compressed.glb",(gltf)=>{
       last.rotation.z=-0.18;
      ///frontRightPivot.rotation.x=-0.33;
       //frontRightPivot.rotation.y=0.5;
-      ///frontRightPivot.rotation.z=0.17;  
+      ///frontRightPivot.rotation.z=0.17;   
+      /*
       gui.add(frontRightPivot.rotation, "x").min(-Math.PI).max(Math.PI).step(0.01);
       gui.add(frontRightPivot.rotation, "y").min(-Math.PI).max(Math.PI).step(0.01);
       gui.add(frontRightPivot.rotation, "z").min(-Math.PI).max(Math.PI).step(0.01); 
-
+      */ 
+     
      const frontPart = car.getObjectByName('body_car_body_0');
 
     gui.addColor(parameters, "body").onChange(() => {
@@ -200,7 +202,7 @@ cubeTexture.colorSpace = THREE.SRGBColorSpace;
 scene.background = cubeTexture;
 scene.environment = cubeTexture;
 
-scene.backgroundIntensity = 1.3;
+scene.backgroundIntensity = 1.6;
 
 
 

@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import GUI from "lil-gui";
-import {  GLTFLoader, OrbitControls } from "three/examples/jsm/Addons.js"; 
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import {  GLTFLoader, OrbitControls } from "three/examples/jsm/Addons.js";  
 
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 
 
 
@@ -78,8 +79,12 @@ scene.add(cube);
 function makePivot(obj, root) {
   // wheel er world-space kendro ber koro
   const box = new THREE.Box3().setFromObject(obj);
-  const center = box.getCenter(new THREE.Vector3());
+  ///const box1=new THREE.Box3().setFromObject(root); 
 
+  const center = box.getCenter(new THREE.Vector3(0,0,0)); 
+ /// const center1= box1.getCenter(new THREE.Vector3(0,0,0));
+   console.log(center);
+  ///console.log("center ",center," ",center1);
   const pivot = new THREE.Group();
   root.add(pivot);
   pivot.position.copy(root.worldToLocal(center.clone()));
@@ -88,34 +93,69 @@ function makePivot(obj, root) {
   pivot.attach(obj);
   return pivot;
 }
+function makePivot2(obj, root) {
+  // wheel er world-space kendro ber koro
+  const box = new THREE.Box3().setFromObject(obj);
+  ///const box1=new THREE.Box3().setFromObject(root); 
 
-const loader = new GLTFLoader(loadingManager); 
+  const center = box.getCenter(new THREE.Vector3(0,0,0)); 
+ /// const center1= box1.getCenter(new THREE.Vector3(0,0,0));
+  console.log(center);
+  ///console.log("center ",center," ",center1);
+  const pivot = new THREE.Group();
+  root.add(pivot);
+  pivot.position.copy(root.worldToLocal(center.clone()));
+
+  // attach() world position thik rekhe obj ke pivot er child banay
+  pivot.attach(obj);
+  return pivot;
+} 
+
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+const loader = new GLTFLoader(loadingManager);    
+loader.setDRACOLoader(dracoLoader);
 
 let car = null;
 let frontLeftPivot=null; 
-let frontRightPivot=null;
-loader.load("cartoon_car.glb",(gltf)=>{
-    
-      car = gltf.scene; 
+let frontRightPivot=null; 
+let last = null;
+loader.load("cartoon_car-compressed.glb",(gltf)=>{
+      
+       console.log("Animations:", gltf.animations);
+       console.log("Animation Count:", gltf.animations.length);
+     car = gltf.scene;   
+     car.traverse((child) => {
+        ///console.log(child.name," ",child.type);
+    });
+      console.log("car",car);
       ////console.log(car); 
-      scene.add(car);  
+      scene.add(car);   
+      car.updateMatrixWorld(true);
     
       //rear wheels_wheel_0   
-      const flGroup = car.getObjectByName('rear_wheels');
-      const frGroup = car.getObjectByName('rear_wheels'); 
-      
+      const flGroup = car.getObjectByName('front_right_wheel_wheel_0'); //front_left_wheel_wheel_0
+      const frGroup = car.getObjectByName('rear_wheels');  
+      const fflGroup = car.getObjectByName('front_left_wheel_wheel_0');
+      ////console.log("backWheel",frGroup);
+     
+      last = makePivot(fflGroup,car);
+      frontLeftPivot = makePivot2(flGroup, car);  
+      frontRightPivot = makePivot(frGroup, car);    
 
-      frontLeftPivot = makePivot(flGroup, car); 
-      frontRightPivot = makePivot(frGroup, car);   
      //console.log(frontLeftPivot);  
      /// console.log(frontRightPivot);  
-      
+      frontLeftPivot.rotation.x=-0.33; 
+      frontLeftPivot.rotation.y=0.5;
+      frontLeftPivot.rotation.z=0.17; 
+      last.rotation.y=0.52;
+      last.rotation.z=-0.18;
      ///frontRightPivot.rotation.x=-0.33;
       //frontRightPivot.rotation.y=0.5;
       ///frontRightPivot.rotation.z=0.17;  
-     /// gui.add(frontRightPivot.rotation, "x").min(-Math.PI).max(Math.PI).step(0.01);
-     /// gui.add(frontRightPivot.rotation, "y").min(-Math.PI).max(Math.PI).step(0.01);
-     /// gui.add(frontRightPivot.rotation, "z").min(-Math.PI).max(Math.PI).step(0.01); 
+      gui.add(frontRightPivot.rotation, "x").min(-Math.PI).max(Math.PI).step(0.01);
+      gui.add(frontRightPivot.rotation, "y").min(-Math.PI).max(Math.PI).step(0.01);
+      gui.add(frontRightPivot.rotation, "z").min(-Math.PI).max(Math.PI).step(0.01); 
 
      const frontPart = car.getObjectByName('body_car_body_0');
 
@@ -135,19 +175,32 @@ loader.load("cartoon_car.glb",(gltf)=>{
 
 })
 
-/* enviroment loader */ 
+/* enviroment loader */  
+
+/* 
+
 const rgbeLoader = new RGBELoader(loadingManager);
 
 rgbeLoader.load('/modern_evening_street_4k.hdr', (texture) => {
 
     texture.mapping = THREE.EquirectangularReflectionMapping;
 
-   scene.environment = texture;
+     scene.environment = texture;
 
   
-    scene.background = texture;
+     scene.background = texture;
 
 });
+
+*/
+
+const cubeLoader = new THREE.CubeTextureLoader(loadingManager).setPath("/enviroment/");
+const cubeTexture = cubeLoader.load(["4096-px.jpg", "4096-nx.jpg","4096-py.jpg","4096-ny.jpg","4096-pz.jpg","4096-nz.jpg"]);
+cubeTexture.colorSpace = THREE.SRGBColorSpace;
+scene.background = cubeTexture;
+scene.environment = cubeTexture;
+
+scene.backgroundIntensity = 1.3;
 
 
 
@@ -203,7 +256,9 @@ const controls = new OrbitControls(
     renderer.domElement
 );
 
-controls.enableDamping = true;
+controls.enableDamping = true; 
+
+controls.autoRotate=true;
 
 controls.dampingFactor = 0.05; 
 
@@ -231,7 +286,12 @@ const tick = () => {
     if (frontRightPivot) {
        frontRightPivot.rotation.x = elapsedTime*20 ;
     }
- 
+    if(frontLeftPivot){
+         frontLeftPivot.rotation.x=elapsedTime*20;
+    } 
+    if(last){
+        last.rotation.x=elapsedTime*20;
+    }
   renderer.render(scene, camera);
 
   // Call tick again on the next frame
